@@ -41,6 +41,7 @@ stats.total_sent | pgbouncer_stats_sent_bytes_total | Total volume in bytes of n
 stats.total_wait_time | pgbouncer_stats_client_wait_seconds_total | Time spent by clients waiting for a server in seconds
 stats.total_xact_count | pgbouncer_stats_sql_transactions_pooled_total | Total number of SQL transactions pooled
 stats.total_xact_time | pgbouncer_stats_server_in_transaction_seconds_total | Total number of seconds spent by pgbouncer when connected to PostgreSQL in a transaction, either idle in transaction or executing queries
+stats_totals.client_login_count | pgbouncer_stats_totals_client_logins_total | Total number of successful client logins (PgBouncer >= 1.26)
 pools.cl_active | pgbouncer_pools_client_active_connections | Client connections linked to server connection and able to process queries, shown as connection
 pools.cl_waiting | pgbouncer_pools_client_waiting_connections | Client connections waiting on a server connection, shown as connection
 pools.sv_active | pgbouncer_pools_server_active_connections | Server connections linked to a client connection, shown as connection
@@ -49,6 +50,7 @@ pools.sv_used | pgbouncer_pools_server_used_connections | Server connections idl
 pools.sv_tested | pgbouncer_pools_server_testing_connections | Server connections currently running either server_reset_query or server_check_query, shown as connection
 pools.sv_login | pgbouncer_pools_server_login_connections | Server connections currently in the process of logging in, shown as connection
 pools.maxwait | pgbouncer_pools_client_maxwait_seconds | Age of oldest unserved client connection, shown as second
+databases.current_client_connections | pgbouncer_databases_current_client_connections | Current number of client connections for this database (PgBouncer >= 1.24)
 config.max_client_conn | pgbouncer_config_max_client_connections | Configured maximum number of client connections
 config.max_user_connections | pgbouncer_config_max_user_connections | Configured maximum number of server connections per user
 

@@ -271,13 +271,26 @@ func TestQueryShowDatabasesReservePoolSize(t *testing.T) {
 	testQueryNamespaceMapping(t, "databases", rows, expected)
 }
 
+func TestQueryShowDatabasesCurrentClientConnections(t *testing.T) {
+	// PgBouncer >= 1.24 exposes current_client_connections
+	rows := sqlmock.NewRows([]string{"name", "host", "port", "database", "current_client_connections"}).
+		AddRow("pg0_db", "10.10.10.1", "5432", "pg0", 12)
+
+	expected := []MetricResult{
+		{Labels: labelMap{"name": "pg0_db", "host": "10.10.10.1", "port": "5432", "database": "pg0", "force_user": "", "pool_mode": ""}, MetricType: dto.MetricType_GAUGE, Value: 12},
+	}
+
+	testQueryNamespaceMapping(t, "databases", rows, expected)
+}
+
 func TestQueryShowStats(t *testing.T) {
 	// columns are listed in the order PgBouncers exposes them, a value of -1 means pgbouncer_exporter does not expose this value as a metric
 	rows := sqlmock.NewRows([]string{"database",
 		"server_assignment_count",
 		"xact_count", "query_count", "bytes_received", "bytes_sent",
-		"xact_time", "query_time", "wait_time", "client_parse_count", "server_parse_count", "bind_count"}).
-		AddRow("pg0", -1, 10, 40, 220, 460, 6, 8, 9, 5, 55, 555)
+		"xact_time", "query_time", "wait_time", "client_parse_count", "server_parse_count", "bind_count",
+		"client_login_count"}).
+		AddRow("pg0", -1, 10, 40, 220, 460, 6, 8, 9, 5, 55, 555, 7)
 
 	// expected metrics are returned in the same order as the colums
 	expected := []MetricResult{
@@ -292,6 +305,7 @@ func TestQueryShowStats(t *testing.T) {
 		{Labels: labelMap{"database": "pg0"}, MetricType: dto.MetricType_COUNTER, Value: 5},    // client_parse_count
 		{Labels: labelMap{"database": "pg0"}, MetricType: dto.MetricType_COUNTER, Value: 55},   // server_parse_count
 		{Labels: labelMap{"database": "pg0"}, MetricType: dto.MetricType_COUNTER, Value: 555},  // bind_count
+		{Labels: labelMap{"database": "pg0"}, MetricType: dto.MetricType_COUNTER, Value: 7},    // client_login_count (PgBouncer >= 1.26)
 	}
 
 	testQueryNamespaceMapping(t, "stats_totals", rows, expected)

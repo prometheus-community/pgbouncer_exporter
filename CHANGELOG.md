@@ -1,5 +1,8 @@
 ## master / unreleased
 
+* [FEATURE] Add `pgbouncer_stats_totals_client_logins_total` metric (PgBouncer >= 1.26)
+* [FEATURE] Add `pgbouncer_databases_current_client_connections` metric (PgBouncer >= 1.24)
+
 ## 0.12.1 / 2026-06-26
 
 * [BUGFIX] Fix `reserve_pool` metric on PgBouncer >= 1.24 #271
