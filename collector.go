@@ -518,6 +518,11 @@ func queryVersion(ch chan<- prometheus.Metric, db *sql.DB) error {
 	if err != nil {
 		return fmt.Errorf("error retrieving column list for version: %w", err)
 	}
+	// PgBouncer before 1.12 sends the version as a NOTICE and returns no
+	// result columns, so there is nothing to export.
+	if len(columnNames) == 0 {
+		return nil
+	}
 	if len(columnNames) != 1 || columnNames[0] != "version" {
 		return errors.New("show version didn't return version column")
 	}
