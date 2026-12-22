@@ -339,3 +339,62 @@ func testQueryNamespaceMapping(t *testing.T, namespaceMapping string, rows *sqlm
 		t.Errorf("there were unfulfilled exceptions: %s", err)
 	}
 }
+
+func TestQueryVersion(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("Error opening a stub db connection: %s", err)
+	}
+	defer db.Close()
+
+	rows := sqlmock.NewRows([]string{"version"}).
+		AddRow("PgBouncer 1.23.1")
+
+	mock.ExpectQuery("SHOW VERSION;").WillReturnRows(rows)
+
+	ch := make(chan prometheus.Metric)
+	go func() {
+		defer close(ch)
+		if err := queryVersion(ch, db); err != nil {
+			t.Errorf("Error running queryVersion: %s", err)
+		}
+	}()
+
+	expected := []MetricResult{
+		{Labels: labelMap{"version": "PgBouncer 1.23.1"}, MetricType: dto.MetricType_GAUGE, Value: 1},
+	}
+
+	for _, expect := range expected {
+		m := readMetric(<-ch)
+		if diff := cmp.Diff(expect, m); diff != "" {
+			t.Errorf("unexpected metric:\n%s", diff)
+		}
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("there were unfulfilled exceptions: %s", err)
+	}
+}
+
+// PgBouncer before 1.12 sends the SHOW VERSION output as a NOTICE and
+// returns no result columns.
+func TestQueryVersionNoColumns(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("Error opening a stub db connection: %s", err)
+	}
+	defer db.Close()
+
+	mock.ExpectQuery("SHOW VERSION;").WillReturnRows(sqlmock.NewRows([]string{}))
+
+	ch := make(chan prometheus.Metric, 1)
+	if err := queryVersion(ch, db); err != nil {
+		t.Errorf("Error running queryVersion: %s", err)
+	}
+	close(ch)
+	if n := len(ch); n != 0 {
+		t.Errorf("expected no metrics, got %d", n)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Errorf("there were unfulfilled exceptions: %s", err)
+	}
+}
