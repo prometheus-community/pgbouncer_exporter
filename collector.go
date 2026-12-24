@@ -147,7 +147,7 @@ var (
 )
 
 func NewExporter(connectionString string, namespace string, logger *slog.Logger) *Exporter {
-	conn, err := pq.NewConnector(connectionString)
+	conn, err := pq.NewConnector(normalizeConnectionString(connectionString))
 	if err != nil {
 		logger.Error("failed to create connector", "error", err)
 		return nil
